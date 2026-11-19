@@ -243,13 +243,6 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 						<section id="join" class="chapter-cta-block reveal" data-slide-title="Приєднатися" data-constellation={JSON.stringify(ch.constellationEffect)}>
 							<div class="container">
 								<div class="cta-box">
-									<!-- Final Compass / Sunrise Starlight Constellation Slot -->
-									<div
-										id={`constellationSlot-${idx}`}
-										class="slide-constellation-slot cta-constellation-slot"
-										aria-hidden="true"
-									></div>
-
 									{ch.texts.map((p, pIdx) => (
 										pIdx === ch.texts.length - 1 ? (
 											<h2 class="cta-title" set:html={p} />
@@ -279,18 +272,6 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 											<Fragment set:html={icons.instagram} />
 											<span>Instagram спільноти</span>
 										</a>
-									</div>
-
-									<div class="cta-proof-strip">
-										<div class="cta-proof-item">
-											<span>✓</span> Вільна участь
-										</div>
-										<div class="cta-proof-item">
-											<span>✓</span> Будь-який рівень підготовки
-										</div>
-										<div class="cta-proof-item">
-											<span>✓</span> Локації по всьому Києву
-										</div>
 									</div>
 								</div>
 							</div>

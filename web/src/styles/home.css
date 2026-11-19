@@ -335,11 +335,6 @@ a {
 	border: 1px solid #fff; /* TEMP debug border */
 }
 
-.cta-constellation-slot {
-	width: min(150px, 30vw);
-	margin: 0 auto 20px;
-}
-
 .chapter-block {
 	height: 100vh;
 	height: 100svh;
@@ -705,29 +700,6 @@ a {
 	gap: 16px;
 	flex-wrap: wrap;
 	margin-bottom: 30px;
-}
-
-.cta-proof-strip {
-	display: flex;
-	justify-content: center;
-	gap: clamp(18px, 4vw, 36px);
-	padding-top: 24px;
-	border-top: 1px solid var(--line-graphite);
-	flex-wrap: wrap;
-}
-
-.cta-proof-item {
-	font-size: 0.82rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted-ivory);
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.cta-proof-item span {
-	color: var(--sand);
 }
 
 /* ========================================================
@@ -1155,8 +1127,7 @@ footer {
 		min-width: 0;
 	}
 
-	.slide-constellation-slot,
-	.cta-constellation-slot {
+	.slide-constellation-slot {
 		max-width: 100%;
 	}
 
@@ -1301,11 +1272,6 @@ footer {
 		border-radius: 24px;
 	}
 
-	.cta-constellation-slot {
-		width: min(130px, 32vw);
-		margin-bottom: 28px;
-	}
-
 	.cta-title {
 		font-size: 2.1rem;
 		margin-bottom: 14px;
@@ -1330,13 +1296,6 @@ footer {
 		padding: 0 20px;
 		height: 52px;
 		font-size: 0.95rem;
-	}
-
-	.cta-proof-strip {
-		flex-direction: column;
-		align-items: center;
-		gap: 10px;
-		padding-top: 18px;
 	}
 }
 
