@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { STAR_CONFIG } from "../src/data/star-config.ts";
 import {
 	HERO_SLOT,
-	STAR_RUBBER_RATE,
 	VIRTUAL_SLOT,
 	createFlightState,
 	getScrollPosition,
@@ -12,6 +12,8 @@ import {
 } from "../src/scripts/stars/flight.ts";
 
 const FRAME_DT = 1 / 60;
+// Time for the lag to settle: 10 time constants, so the gap is below e^-10 of its start
+const SETTLE_SECONDS = 10 / STAR_CONFIG.motion.rubberRate;
 
 // Portrait page: sections are unequal in height, so one slot spans a different number of pixels each
 const PORTRAIT_OFFSETS = [
@@ -89,8 +91,8 @@ describe("stepFlight", () => {
 		const state = createFlightState();
 		stepFlight(state, HERO_SLOT, FRAME_DT);
 		const afterFirstFrame = state.starsSlidePosition;
-		for (let i = 0; i < 90; i++) stepFlight(state, HERO_SLOT, FRAME_DT);
-		console.log(`after 1 frame: ${afterFirstFrame}; after 1.5 s: ${state.starsSlidePosition}`);
+		for (let i = 0; i < Math.round(SETTLE_SECONDS / FRAME_DT); i++) stepFlight(state, HERO_SLOT, FRAME_DT);
+		console.log(`after 1 frame: ${afterFirstFrame}; after ${SETTLE_SECONDS.toFixed(1)} s: ${state.starsSlidePosition}`);
 		assert.ok(afterFirstFrame > VIRTUAL_SLOT && afterFirstFrame < HERO_SLOT);
 		assert.ok(Math.abs(state.starsSlidePosition - HERO_SLOT) < 1e-3);
 	});
@@ -103,7 +105,7 @@ describe("stepFlight", () => {
 	});
 
 	it("moves the stars toward the next slide, never past the screen's slide", () => {
-		const trace = flyBetween(2, 2, 3, 1.5, 3);
+		const trace = flyBetween(2, 2, 3, 1.5, SETTLE_SECONDS);
 		const maxStars = Math.max(...trace.map((p) => p.stars));
 		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(5)}, max ${maxStars.toFixed(5)}`);
 		assert.ok(trace[trace.length - 1].stars > 2.99);
@@ -111,7 +113,7 @@ describe("stepFlight", () => {
 	});
 
 	it("moves the stars toward the previous slide when scrolling up", () => {
-		const trace = flyBetween(3, 3, 2, 1.5, 3);
+		const trace = flyBetween(3, 3, 2, 1.5, SETTLE_SECONDS);
 		const minStars = Math.min(...trace.map((p) => p.stars));
 		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(5)}, min ${minStars.toFixed(5)}`);
 		assert.ok(trace[trace.length - 1].stars < 2.01);
@@ -119,13 +121,13 @@ describe("stepFlight", () => {
 	});
 
 	it("trails a steadily moving screen by about speed / rate", () => {
-		// The screen moves 1 slot in 1.5 s, so the steady gap is (1 / 1.5) / STAR_RUBBER_RATE
-		const trace = flyBetween(2, 2, 3, 1.5);
+		// The screen moves 1 slot over SETTLE_SECONDS, so the steady gap is (1 / SETTLE_SECONDS) / rate = 0.1 slot
+		const trace = flyBetween(2, 2, 3, SETTLE_SECONDS);
 		const last = trace[trace.length - 1];
 		const gap = last.screen - last.stars;
-		const expectedGap = 1 / 1.5 / STAR_RUBBER_RATE;
-		console.log(`gap at the end of the move: ${gap.toFixed(4)} (steady-state estimate ${expectedGap.toFixed(4)})`);
-		assert.ok(gap > 0.05 && gap < 0.2, `gap ${gap}`);
+		const expectedGap = 1 / SETTLE_SECONDS / STAR_CONFIG.motion.rubberRate;
+		console.log(`gap at the end of the move: ${gap.toFixed(5)} (steady-state estimate ${expectedGap.toFixed(5)})`);
+		assert.ok(Math.abs(gap - expectedGap) < 0.1 * expectedGap, `gap ${gap}`);
 	});
 
 	it("keeps the stars within a hair of their slot while the screen jitters around it", () => {
@@ -155,7 +157,7 @@ describe("stepFlight", () => {
 			previous = state.starsSlidePosition;
 		}
 		// A frame moves at most blend * gap, with gap <= 0.6 and blend = 1 - e^(-rate / 60)
-		const bound = (1 - Math.exp(-STAR_RUBBER_RATE * FRAME_DT)) * 0.6;
+		const bound = (1 - Math.exp(-STAR_CONFIG.motion.rubberRate * FRAME_DT)) * 0.6;
 		console.log(`largest per-frame star move at the reversal: ${largestJump.toFixed(5)} (bound ${bound.toFixed(5)})`);
 		assert.ok(largestJump <= bound + 1e-12, `jump ${largestJump}`);
 	});

@@ -1,7 +1,5 @@
+import { STAR_CONFIG } from "../../data/star-config.ts";
 import type { SlideOffset } from "../slide-offsets.ts";
-
-// Rate (1/s) at which the stars close the gap to the screen position; higher follows the scroll more closely
-export const STAR_RUBBER_RATE = 6;
 
 // Shader slot 0 is the virtual slide -1; real slide k is slot k + 1
 export const VIRTUAL_SLOT = 0;
@@ -28,6 +26,6 @@ export const getScrollPosition = (offsets: SlideOffset[], scrollY: number) => {
 // Moves the stars toward the screen slot position `y` with an exponential lag.
 // The step depends only on the gap and `dt`, so the result is the same for both scroll directions and any frame rate.
 export const stepFlight = (state: FlightState, y: number, dt: number) => {
-	const blend = 1 - Math.exp(-STAR_RUBBER_RATE * dt);
+	const blend = 1 - Math.exp(-STAR_CONFIG.motion.rubberRate * dt);
 	state.starsSlidePosition += (y - state.starsSlidePosition) * blend;
 };

@@ -1,27 +1,5 @@
+import { STAR_CONFIG } from "../../data/star-config.ts";
 import type { StarLayout } from "./layout.ts";
-import type { AmbientConfig, ConstellationConfig, ConstellationSettings, DefaultConstellation, SlidePoint, StarStyle } from "./types.ts";
-
-export interface PackedStars {
-	data: Float32Array;
-	count: number;
-}
-
-export interface Rgb {
-	r: number;
-	g: number;
-	b: number;
-}
-
-// Ambient star colors
-const AMBIENT_COLOR_IVORY: Rgb = { r: 0.95, g: 0.94, b: 0.92 };
-const AMBIENT_COLOR_GOLD: Rgb = { r: 0.86, g: 0.77, b: 0.55 };
-// Share of ambient stars that are ivory; the rest are gold
-const AMBIENT_IVORY_SHARE = 0.6;
-// Constellation spread: stars scatter at least this far (px) and up to this share of the larger canvas side further
-const SPREAD_MIN_DISTANCE = 180;
-const SPREAD_CANVAS_SHARE = 0.75;
-// Spread is lifted by up to this many px, so scattered stars fly above the logo
-const SPREAD_LIFT = 150;
 
 const hiddenStyle: StarStyle = { size: 0, ray: 0, bright: 0 };
 
@@ -98,9 +76,9 @@ export const packConstellationStars = (input: ConstellationBufferInput): PackedS
 		);
 
 		const angle = Math.random() * Math.PI * 2;
-		const dist = Math.random() * Math.max(canvasWidth, canvasHeight) * SPREAD_CANVAS_SHARE + SPREAD_MIN_DISTANCE;
+		const dist = Math.random() * Math.max(canvasWidth, canvasHeight) * STAR_CONFIG.motion.spreadCanvasShare + STAR_CONFIG.motion.spreadMinDistance;
 		const spreadX = Math.cos(angle) * dist;
-		const spreadY = Math.sin(angle) * dist - Math.random() * SPREAD_LIFT;
+		const spreadY = Math.sin(angle) * dist - Math.random() * STAR_CONFIG.motion.spreadLift;
 
 		const customColor = configs[0]?.settings?.color;
 		const color = customColor ?? (heroTargets[i].isGold ? defaults.colorGold : defaults.colorIvory);
@@ -142,7 +120,7 @@ export const packAmbientStars = (input: AmbientBufferInput): PackedStars => {
 	for (let i = 0; i < count; i++) {
 		const x = Math.random() * canvasWidth;
 		const y = Math.random() * canvasHeight;
-		const isGold = Math.random() > AMBIENT_IVORY_SHARE;
+		const isGold = Math.random() > ambient.ivoryShare;
 		const isFeatured = Math.random() < ambient.featuredRatio;
 
 		const size = isFeatured
@@ -153,7 +131,7 @@ export const packAmbientStars = (input: AmbientBufferInput): PackedStars => {
 			: randomBetween(ambient.rayStrengthMin, ambient.rayStrengthMax);
 		const brightness = randomBetween(ambient.brightnessMin, ambient.brightnessMax);
 
-		const color = isGold ? AMBIENT_COLOR_GOLD : AMBIENT_COLOR_IVORY;
+		const color = isGold ? ambient.colorGold : ambient.colorIvory;
 		const twinklePhase = Math.random() * Math.PI * 2;
 
 		for (let k = 0; k < layout.slideCount; k++) {

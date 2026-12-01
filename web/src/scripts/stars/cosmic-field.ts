@@ -12,8 +12,6 @@ import { bindStarBuffer, createStarProgram } from "./webgl-program.ts";
 
 const MAX_DEVICE_PIXEL_RATIO = 2;
 const FRAME_RATE = 60;
-// Shader time advance per 60 Hz frame, so 120 Hz screens do not animate twice as fast
-const TIME_PER_FRAME = 0.022;
 // Longest frame the animation accounts for, in seconds
 const MAX_FRAME_DT = 0.1;
 
@@ -284,7 +282,7 @@ export const initCosmicField = () => {
 		const now = performance.now();
 		const frameDt = Math.min((now - lastFrameTime) / 1000, MAX_FRAME_DT);
 		lastFrameTime = now;
-		time += frameDt * FRAME_RATE * TIME_PER_FRAME;
+		time += frameDt * FRAME_RATE * STAR_CONFIG.motion.timePerFrame;
 		// Flight waits for the constellation buffer, so the intro plays from the start
 		if (buildReady) {
 			const screenSlot = getScrollPosition(getSlideOffsets(), window.scrollY) + HERO_SLOT;

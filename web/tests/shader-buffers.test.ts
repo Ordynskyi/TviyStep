@@ -198,7 +198,8 @@ describe("packAmbientStars", () => {
 			for (let f = LAYOUT.floatsPerStar; f < LAYOUT.floatsPerVertex; f++) assert.equal(packed.data[base + f], 0);
 		}
 		console.log("ambient colors:", [...colors]);
-		assert.deepEqual([...colors].sort(), ["0.86,0.77,0.55", "0.95,0.94,0.92"]);
+		const expectedColors = [AMBIENT.colorGold, AMBIENT.colorIvory].map((c) => [c.r, c.g, c.b].map((v) => v.toFixed(2)).join(",")).sort();
+		assert.deepEqual([...colors].sort(), expectedColors);
 	});
 
 	it("makes no stars for an empty canvas", () => {
@@ -279,15 +280,16 @@ describe("packConstellationStars", () => {
 		assert.deepEqual(color, [0.1, 0.2, 0.3]);
 	});
 
-	it("scatters each star within the spread radius, lifted up by at most 150 px", () => {
-		// radius = 180 + up to 75% of the larger canvas side
-		const maxRadius = 180 + 844 * 0.75;
+	it("scatters each star within the spread radius, lifted up by at most the configured px", () => {
+		// radius = spreadMinDistance + up to spreadCanvasShare of the larger canvas side
+		const { spreadMinDistance, spreadCanvasShare, spreadLift } = STAR_CONFIG.motion;
+		const maxRadius = spreadMinDistance + 844 * spreadCanvasShare;
 		for (let i = 0; i < packed.count; i++) {
 			const base = i * LAYOUT.floatsPerVertex;
 			const sx = packed.data[base + LAYOUT.spreadIdx];
 			const sy = packed.data[base + LAYOUT.spreadIdx + 1];
 			assert.ok(Math.abs(sx) <= maxRadius + 1e-3, `spread x ${sx}`);
-			assert.ok(sy <= maxRadius + 1e-3 && sy >= -(maxRadius + 150) - 1e-3, `spread y ${sy}`);
+			assert.ok(sy <= maxRadius + 1e-3 && sy >= -(maxRadius + spreadLift) - 1e-3, `spread y ${sy}`);
 		}
 	});
 
