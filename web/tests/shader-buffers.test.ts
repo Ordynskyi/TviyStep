@@ -59,16 +59,16 @@ describe("buildVertexShader", () => {
 		assert.ok(source.includes(`min(floor(sp), ${SLIDE_COUNT - 2}.0)`));
 	});
 
-	it("computes the flight in from-to units and mirrors it for an upward flight", () => {
-		console.log("flight lines:\n" + source.split("\n").filter((l) => /flightProgress|flightFlow|float flow/.test(l)).join("\n"));
-		assert.ok(source.includes("float flightProgress = uScrollDir > 0.0 ? t : 1.0 - t;"));
-		assert.ok(source.includes("float flow = uScrollDir > 0.0 ? flightFlow : 1.0 - flightFlow;"));
-		assert.ok(source.includes("uRubberStiffness * isLogo * flightProgress"));
+	it("computes the flow from the position within the segment, with no scroll direction", () => {
+		console.log("flow line:\n" + source.split("\n").filter((l) => /float flow/.test(l)).join("\n"));
+		assert.ok(source.includes(`float flow = clamp((t - rank * ${STAR_CONFIG.motion.staggerSpan}) / ${1 - STAR_CONFIG.motion.staggerSpan}, 0.0, 1.0);`));
+		assert.ok(!source.includes("uScrollDir"));
+		assert.ok(!source.includes("uRubberStiffness"));
 	});
 
 	it("does not depend on the viewport size for the flight speed", () => {
-		const flightLines = source.split("\n").filter((l) => /flightFlow|flightProgress|float flow/.test(l));
-		assert.ok(flightLines.length >= 3);
+		const flightLines = source.split("\n").filter((l) => /float flow|rank \* /.test(l));
+		assert.ok(flightLines.length >= 2);
 		for (const line of flightLines) assert.ok(!line.includes("uResolution") && !line.includes("uScrollY"), line);
 	});
 

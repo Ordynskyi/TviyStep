@@ -12,8 +12,6 @@ export interface StarProgram {
 		pixelRatio: WebGLUniformLocation | null;
 		scrollY: WebGLUniformLocation | null;
 		slideTops: (WebGLUniformLocation | null)[];
-		rubberStiffness: WebGLUniformLocation | null;
-		scrollDir: WebGLUniformLocation | null;
 		heroWidth: WebGLUniformLocation | null;
 	};
 	// Location of each packed vec4 attribute of a star record
@@ -66,8 +64,6 @@ export const createStarProgram = (gl: WebGLRenderingContext, layout: StarLayout,
 			pixelRatio: gl.getUniformLocation(program, "uPixelRatio"),
 			scrollY: gl.getUniformLocation(program, "uScrollY"),
 			slideTops: Array.from({ length: layout.slideCount }, (_, k) => gl.getUniformLocation(program, `uSlideTop${k}`)),
-			rubberStiffness: gl.getUniformLocation(program, "uRubberStiffness"),
-			scrollDir: gl.getUniformLocation(program, "uScrollDir"),
 			heroWidth: gl.getUniformLocation(program, "uHeroWidth"),
 		},
 		attribs: Array.from({ length: layout.vec4Count }, (_, i) => gl.getAttribLocation(program, `aD${i}`)),

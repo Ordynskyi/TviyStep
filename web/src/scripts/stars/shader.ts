@@ -37,8 +37,6 @@ export const buildVertexShader = (layout: StarLayout, settings: StarConfig) => {
 	uniform float uScrollY;
 	uniform float uHeroWidth;
 	${uniformDecls}
-	uniform float uRubberStiffness;
-	uniform float uScrollDir;
 
 	varying float vBrightness;
 	varying vec3 vColor;
@@ -60,12 +58,8 @@ export const buildVertexShader = (layout: StarLayout, settings: StarConfig) => {
 
 		// Per-star order: stars leave and arrive in a staggered wave, so the group reads as a stream
 		float rank = fract(twinklePhase * 0.15915494);
-		// Flight progress from the departure slide (0) to the destination slide (1), the same for both scroll directions
-		float flightProgress = uScrollDir > 0.0 ? t : 1.0 - t;
-		// The further a star is along its flight, the faster it flies
-		float flightFlow = clamp((flightProgress - rank * ${settings.motion.staggerSpan}) * (1.0 + uRubberStiffness * isLogo * flightProgress) / ${1 - settings.motion.staggerSpan}, 0.0, 1.0);
-		// Segment flow runs from slide s to s+1, so an upward flight is the mirrored downward one
-		float flow = uScrollDir > 0.0 ? flightFlow : 1.0 - flightFlow;
+		// Flow from slide s (0) to slide s+1 (1), set by the position in the segment alone
+		float flow = clamp((t - rank * ${settings.motion.staggerSpan}) / ${1 - settings.motion.staggerSpan}, 0.0, 1.0);
 		float morphT = smoothstep(0.0, 1.0, flow);
 
 		// Stream envelope: zero at both slides, peaks mid-flight

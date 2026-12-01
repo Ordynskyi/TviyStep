@@ -2,7 +2,7 @@ import { STAR_CONFIG } from "../../data/star-config.ts";
 import { prefersReducedMotion } from "../motion.ts";
 import { getSlideOffsets } from "../slide-offsets.ts";
 import { packAmbientStars, packConstellationStars, type PackedStars } from "./buffers.ts";
-import { HERO_SLOT, STAR_RUBBER_STIFFNESS, VIRTUAL_SLOT, createFlightState, getScrollPosition, slotOf, stepFlightFrame } from "./flight.ts";
+import { HERO_SLOT, VIRTUAL_SLOT, createFlightState, getScrollPosition, slotOf, stepFlight } from "./flight.ts";
 import { MAX_SIZE_DEVIATION, fitImageInBox, sizeScale } from "./geometry.ts";
 import { createStarLayout } from "./layout.ts";
 import { buildTargetsFromLogo, getLayoutDocPos, sampleShapePoints } from "./sampling.ts";
@@ -288,7 +288,7 @@ export const initCosmicField = () => {
 		// Flight waits for the constellation buffer, so the intro plays from the start
 		if (buildReady) {
 			const screenSlot = getScrollPosition(getSlideOffsets(), window.scrollY) + HERO_SLOT;
-			stepFlightFrame(flight, screenSlot, layout.slideCount, frameDt);
+			stepFlight(flight, screenSlot, frameDt);
 		}
 
 		gl.clearColor(0, 0, 0, 0);
@@ -298,8 +298,6 @@ export const initCosmicField = () => {
 		gl.uniform1f(uniforms.time, time);
 		gl.uniform1f(uniforms.slideProgress, flight.starsSlidePosition);
 		gl.uniform1f(uniforms.scrollY, window.scrollY);
-		gl.uniform1f(uniforms.rubberStiffness, STAR_RUBBER_STIFFNESS);
-		gl.uniform1f(uniforms.scrollDir, flight.scrollDir);
 		gl.uniform1f(uniforms.skyFade, starSkyFade(dawnAlpha));
 
 		bindStarBuffer(gl, starProgram, layout, ambientVbo);

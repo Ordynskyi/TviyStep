@@ -2,19 +2,16 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
 	HERO_SLOT,
-	SLIDE_SNAP_EPSILON,
+	STAR_RUBBER_RATE,
 	VIRTUAL_SLOT,
 	createFlightState,
 	getScrollPosition,
 	slotOf,
 	stepFlight,
-	stepFlightFrame,
 	type FlightState,
 } from "../src/scripts/stars/flight.ts";
 
 const FRAME_DT = 1 / 60;
-// Hero, three chapters, the virtual slot: 5 shader slots
-const SLIDE_COUNT = 5;
 
 // Portrait page: sections are unequal in height, so one slot spans a different number of pixels each
 const PORTRAIT_OFFSETS = [
@@ -27,7 +24,6 @@ const PORTRAIT_OFFSETS = [
 // Stars start resting on slot `startSlot`, then the screen moves linearly from slot `from` to slot `to` over `seconds`
 const flyBetween = (startSlot: number, from: number, to: number, seconds: number, tail = 0) => {
 	const state: FlightState = createFlightState();
-	state.lastScrollPos = from;
 	state.starsSlidePosition = startSlot;
 	const trace: { t: number; screen: number; stars: number }[] = [];
 	const steps = Math.round(seconds / FRAME_DT);
@@ -35,7 +31,7 @@ const flyBetween = (startSlot: number, from: number, to: number, seconds: number
 	for (let i = 0; i <= steps + tailSteps; i++) {
 		const progress = Math.min(i / steps, 1);
 		const screen = from + (to - from) * progress;
-		stepFlight(state, screen, SLIDE_COUNT, FRAME_DT);
+		stepFlight(state, screen, FRAME_DT);
 		trace.push({ t: i * FRAME_DT, screen, stars: state.starsSlidePosition });
 	}
 	return trace;
@@ -51,10 +47,10 @@ describe("slotOf / slot constants", () => {
 });
 
 describe("createFlightState", () => {
-	it("starts before the first step, scrolling down", () => {
+	it("starts the stars on the virtual slot, so the intro flies in from above the hero", () => {
 		const state = createFlightState();
 		console.log("initial state:", state);
-		assert.deepEqual(state, { starsSlidePosition: 0, lastScrollPos: -1, scrollDir: 1 });
+		assert.deepEqual(state, { starsSlidePosition: VIRTUAL_SLOT });
 	});
 });
 
@@ -89,78 +85,90 @@ describe("getScrollPosition", () => {
 });
 
 describe("stepFlight", () => {
-	it("starts the first step from the virtual slot when the page loads at the hero", () => {
+	it("flies from the virtual slot to the hero when the page loads at the top", () => {
 		const state = createFlightState();
-		stepFlight(state, HERO_SLOT, SLIDE_COUNT, FRAME_DT);
-		console.log("after first step at the hero:", state);
-		assert.ok(state.starsSlidePosition >= VIRTUAL_SLOT && state.starsSlidePosition < HERO_SLOT);
-	});
-
-	it("starts the first step on the slide the page loads on, away from the hero", () => {
-		const state = createFlightState();
-		stepFlight(state, 3, SLIDE_COUNT, FRAME_DT);
-		console.log("after first step at slot 3:", state);
-		assert.equal(state.starsSlidePosition, 3);
-	});
-
-	it("follows the scroll direction", () => {
-		const state = createFlightState();
-		state.lastScrollPos = 2;
-		state.starsSlidePosition = 2;
-		stepFlight(state, 2.3, SLIDE_COUNT, FRAME_DT);
-		assert.equal(state.scrollDir, 1);
-		stepFlight(state, 2.2, SLIDE_COUNT, FRAME_DT);
-		assert.equal(state.scrollDir, -1);
-	});
-
-	it("keeps the direction while the screen does not move", () => {
-		const state = createFlightState();
-		state.lastScrollPos = 3;
-		state.starsSlidePosition = 3;
-		stepFlight(state, 2.7, SLIDE_COUNT, FRAME_DT);
-		stepFlight(state, 2.7, SLIDE_COUNT, FRAME_DT);
-		assert.equal(state.scrollDir, -1);
+		stepFlight(state, HERO_SLOT, FRAME_DT);
+		const afterFirstFrame = state.starsSlidePosition;
+		for (let i = 0; i < 90; i++) stepFlight(state, HERO_SLOT, FRAME_DT);
+		console.log(`after 1 frame: ${afterFirstFrame}; after 1.5 s: ${state.starsSlidePosition}`);
+		assert.ok(afterFirstFrame > VIRTUAL_SLOT && afterFirstFrame < HERO_SLOT);
+		assert.ok(Math.abs(state.starsSlidePosition - HERO_SLOT) < 1e-3);
 	});
 
 	it("keeps resting stars still while the screen rests on their slide", () => {
 		const state = createFlightState();
-		state.lastScrollPos = 3;
 		state.starsSlidePosition = 3;
-		for (let i = 0; i < 120; i++) stepFlight(state, 3, SLIDE_COUNT, FRAME_DT);
+		for (let i = 0; i < 120; i++) stepFlight(state, 3, FRAME_DT);
 		assert.equal(state.starsSlidePosition, 3);
 	});
 
 	it("moves the stars toward the next slide, never past the screen's slide", () => {
 		const trace = flyBetween(2, 2, 3, 1.5, 3);
 		const maxStars = Math.max(...trace.map((p) => p.stars));
-		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(4)}, max ${maxStars.toFixed(4)}`);
-		assert.ok(trace[trace.length - 1].stars > 2.5);
+		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(5)}, max ${maxStars.toFixed(5)}`);
+		assert.ok(trace[trace.length - 1].stars > 2.99);
 		assert.ok(maxStars <= 3 + 1e-9);
 	});
 
 	it("moves the stars toward the previous slide when scrolling up", () => {
 		const trace = flyBetween(3, 3, 2, 1.5, 3);
 		const minStars = Math.min(...trace.map((p) => p.stars));
-		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(4)}, min ${minStars.toFixed(4)}`);
-		assert.ok(trace[trace.length - 1].stars < 2.5);
+		console.log(`stars end at ${trace[trace.length - 1].stars.toFixed(5)}, min ${minStars.toFixed(5)}`);
+		assert.ok(trace[trace.length - 1].stars < 2.01);
 		assert.ok(minStars >= 2 - 1e-9);
 	});
 
-	it("snaps onto the slide once within the snap tolerance", () => {
-		const state = createFlightState();
-		state.lastScrollPos = 3;
-		state.starsSlidePosition = 2 + (1 - SLIDE_SNAP_EPSILON / 2);
-		stepFlight(state, 3, SLIDE_COUNT, FRAME_DT);
-		console.log("stars after the snap step:", state.starsSlidePosition);
-		assert.equal(state.starsSlidePosition, 3);
+	it("trails a steadily moving screen by about speed / rate", () => {
+		// The screen moves 1 slot in 1.5 s, so the steady gap is (1 / 1.5) / STAR_RUBBER_RATE
+		const trace = flyBetween(2, 2, 3, 1.5);
+		const last = trace[trace.length - 1];
+		const gap = last.screen - last.stars;
+		const expectedGap = 1 / 1.5 / STAR_RUBBER_RATE;
+		console.log(`gap at the end of the move: ${gap.toFixed(4)} (steady-state estimate ${expectedGap.toFixed(4)})`);
+		assert.ok(gap > 0.05 && gap < 0.2, `gap ${gap}`);
 	});
 
-	it("never produces a non-finite position", () => {
+	it("keeps the stars within a hair of their slot while the screen jitters around it", () => {
+		// Slow scrolling makes scrollY wobble by tiny amounts; the stars must not follow each wobble
 		const state = createFlightState();
-		state.lastScrollPos = 2;
-		state.starsSlidePosition = Number.NaN;
-		stepFlight(state, 2.4, SLIDE_COUNT, FRAME_DT);
-		assert.ok(Number.isFinite(state.starsSlidePosition));
+		state.starsSlidePosition = 2.5;
+		let worst = 0;
+		for (let i = 0; i < 300; i++) {
+			const jitter = i % 2 === 0 ? 1e-4 : -1e-4;
+			stepFlight(state, 2.5 + jitter, FRAME_DT);
+			worst = Math.max(worst, Math.abs(state.starsSlidePosition - 2.5));
+		}
+		console.log(`worst star offset while the screen jitters by 1e-4 slots: ${worst.toExponential(3)}`);
+		assert.ok(worst < 2e-4, `offset ${worst}`);
+	});
+
+	it("does not jump when the scroll reverses mid-range", () => {
+		// Screen goes 2 -> 2.6 -> 2.4 (a reversal at 2.6), stars start at 2; the stars stay within [2, 2.6]
+		const state = createFlightState();
+		state.starsSlidePosition = 2;
+		const screenAt = (i: number) => (i <= 36 ? 2 + (0.6 * i) / 36 : 2.6 - (0.2 * (i - 36)) / 30);
+		let previous = state.starsSlidePosition;
+		let largestJump = 0;
+		for (let i = 1; i <= 66; i++) {
+			stepFlight(state, screenAt(i), FRAME_DT);
+			largestJump = Math.max(largestJump, Math.abs(state.starsSlidePosition - previous));
+			previous = state.starsSlidePosition;
+		}
+		// A frame moves at most blend * gap, with gap <= 0.6 and blend = 1 - e^(-rate / 60)
+		const bound = (1 - Math.exp(-STAR_RUBBER_RATE * FRAME_DT)) * 0.6;
+		console.log(`largest per-frame star move at the reversal: ${largestJump.toFixed(5)} (bound ${bound.toFixed(5)})`);
+		assert.ok(largestJump <= bound + 1e-12, `jump ${largestJump}`);
+	});
+
+	it("gives the same position for one 100 ms frame as for ten 10 ms steps at the same screen position", () => {
+		const oneFrame = createFlightState();
+		oneFrame.starsSlidePosition = 2;
+		const tenSteps = createFlightState();
+		tenSteps.starsSlidePosition = 2;
+		stepFlight(oneFrame, 3, 0.1);
+		for (let i = 0; i < 10; i++) stepFlight(tenSteps, 3, 0.01);
+		console.log(`one 100 ms frame: ${oneFrame.starsSlidePosition}; ten 10 ms steps: ${tenSteps.starsSlidePosition}`);
+		assert.ok(Math.abs(oneFrame.starsSlidePosition - tenSteps.starsSlidePosition) < 1e-12);
 	});
 });
 
@@ -193,13 +201,12 @@ describe("flight symmetry: up and down take the same relative path", () => {
 			const state = createFlightState();
 			const startY = scrollAtSlot(offsets, 2);
 			const endY = scrollAtSlot(offsets, 3);
-			state.lastScrollPos = getScrollPosition(offsets, startY) + HERO_SLOT;
 			state.starsSlidePosition = 2;
 			const seconds = 1.5;
 			const steps = Math.round(seconds / FRAME_DT);
 			for (let i = 0; i <= steps; i++) {
 				const y = startY + (endY - startY) * (i / steps);
-				stepFlight(state, getScrollPosition(offsets, y) + HERO_SLOT, SLIDE_COUNT, FRAME_DT);
+				stepFlight(state, getScrollPosition(offsets, y) + HERO_SLOT, FRAME_DT);
 			}
 			return state.starsSlidePosition;
 		};
@@ -212,43 +219,5 @@ describe("flight symmetry: up and down take the same relative path", () => {
 		]);
 		console.log(`stars after the same 1.5 s flight: tall sections ${tall.toFixed(5)}, equal sections ${landscape.toFixed(5)}`);
 		assert.ok(Math.abs(tall - landscape) < 1e-9);
-	});
-});
-
-describe("stepFlightFrame", () => {
-	it("splits a long frame into 60 Hz steps and gives the same result as stepping by hand", () => {
-		const stateFrame = createFlightState();
-		stateFrame.lastScrollPos = 2;
-		stateFrame.starsSlidePosition = 2;
-		const stateSteps = createFlightState();
-		stateSteps.lastScrollPos = 2;
-		stateSteps.starsSlidePosition = 2;
-
-		stepFlightFrame(stateFrame, 2.6, SLIDE_COUNT, 0.1);
-		for (let i = 0; i < 6; i++) stepFlight(stateSteps, 2.6, SLIDE_COUNT, 0.1 / 6);
-
-		console.log(`one 100 ms frame: ${stateFrame.starsSlidePosition}; six 16.7 ms steps: ${stateSteps.starsSlidePosition}`);
-		assert.ok(Math.abs(stateFrame.starsSlidePosition - stateSteps.starsSlidePosition) < 1e-12);
-	});
-
-	it("runs one step for a short frame", () => {
-		const stateFrame = createFlightState();
-		stateFrame.lastScrollPos = 2;
-		stateFrame.starsSlidePosition = 2;
-		const stateStep = createFlightState();
-		stateStep.lastScrollPos = 2;
-		stateStep.starsSlidePosition = 2;
-		stepFlightFrame(stateFrame, 2.6, SLIDE_COUNT, 0.008);
-		stepFlight(stateStep, 2.6, SLIDE_COUNT, 0.008);
-		assert.equal(stateFrame.starsSlidePosition, stateStep.starsSlidePosition);
-	});
-
-	it("stays finite on the longest frame the animation accepts", () => {
-		const state = createFlightState();
-		state.lastScrollPos = 2;
-		state.starsSlidePosition = 2;
-		stepFlightFrame(state, 3, SLIDE_COUNT, 0.1);
-		assert.ok(Number.isFinite(state.starsSlidePosition));
-		assert.ok(state.starsSlidePosition >= 2 && state.starsSlidePosition <= 3);
 	});
 });
