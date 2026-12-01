@@ -153,20 +153,21 @@ a {
 	justify-content: center;
 	border-radius: 50%;
 	background: rgba(244, 240, 232, 0.04);
-	border: 1px solid rgba(216, 194, 138, 0.25);
+	border: 1px solid var(--sand);
 	padding: 6px;
-	transition: transform 0.3s ease, border-color 0.3s ease;
+	transition: transform 0.3s ease;
 }
 
 .brand:hover .brand-mark {
 	transform: scale(1.05);
-	border-color: var(--sand);
 }
 
 .brand-mark img {
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
+	/* The logo raster is near-black; render it in ivory on the dark theme */
+	filter: brightness(0) invert(0.95);
 }
 
 .brand-text {
@@ -179,12 +180,6 @@ a {
 
 .brand-text span {
 	color: var(--sand);
-}
-
-.nav-menu {
-	display: flex;
-	align-items: center;
-	gap: 32px;
 }
 
 .nav-link {
@@ -330,7 +325,7 @@ a {
 .slide-constellation-slot {
 	width: min(180px, 36vw);
 	aspect-ratio: 1 / 1;
-	margin-bottom: 24px;
+	margin-bottom: 0px;
 	pointer-events: none;
 	border: 1px solid #fff; /* TEMP debug border */
 }
@@ -1091,6 +1086,7 @@ footer {
 
 	html {
 		scroll-snap-type: y mandatory;
+		scroll-padding-top: var(--topbar-height);
 	}
 
 	.slide-indicator {
@@ -1113,10 +1109,6 @@ footer {
 	.chapter-block.reveal,
 	.chapter-cta-block.reveal {
 		transform: none;
-	}
-
-	.nav-menu {
-		display: none;
 	}
 
 	.nav-toggle {
@@ -1153,7 +1145,7 @@ footer {
 		display: flex;
 		flex-direction: column;
 		flex: 1 0 auto;
-		gap: 28px;
+		gap: 10px;
 	}
 
 	.chapter-layout > .chapter-text-col {
@@ -1167,7 +1159,11 @@ footer {
 		aspect-ratio: auto;
 		flex: 1 1 0;
 		min-height: 120px;
-		margin-bottom: 28px;
+		margin-bottom: 10px;
+	}
+
+	.chapter-next--text {
+		display: none;
 	}
 
 	.chapter-layout.reverse .chapter-text-col,
@@ -1214,7 +1210,7 @@ footer {
 	}
 
 	.chapter-block {
-		padding: calc(var(--topbar-height) + 24px) 0 44px;
+		padding: 10px 0;
 	}
 
 	.chapter-cta-block {

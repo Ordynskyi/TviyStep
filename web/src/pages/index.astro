@@ -74,14 +74,6 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 				<span class="brand-text">Твій <span>STEP</span></span>
 			</a>
 
-			<nav class="nav-menu" aria-label="Головна навігація">
-				<a href="#hero" class="nav-link">Головна</a>
-				<a href="#chapter-02" class="nav-link">Тренування</a>
-				<a href="#chapter-03" class="nav-link">Сенс</a>
-				<a href="#chapter-04" class="nav-link">Спільнота</a>
-				<a href="#join" class="nav-link">Приєднатися</a>
-			</nav>
-
 			<div class="nav-actions">
 				<a
 					class="social-link"
@@ -119,11 +111,11 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 
 		<div class="mobile-menu-drawer" id="mobileDrawer">
 			<div class="container">
-				<a href="#hero" class="nav-link">Головна</a>
-				<a href="#chapter-02" class="nav-link">Тренування</a>
-				<a href="#chapter-03" class="nav-link">Сенс</a>
-				<a href="#chapter-04" class="nav-link">Спільнота</a>
-				<a href="#join" class="nav-link">Приєднатися</a>
+				{
+					infoBlocks.map((ch) => (
+						<a href={`#${ch.id}`} class="nav-link">{ch.navLabel}</a>
+					))
+				}
 				<a
 					class="btn-primary"
 					href={site.social.telegram}
@@ -146,11 +138,12 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 				const isEven = idx % 2 === 1;
 				const isHero = idx === 0;
 				const isLast = ch.images.length === 0;
+					const nextBlock = infoBlocks[idx + 1];
 
 				if (isHero) {
 					return (
 						/* HERO SECTION - Powered by first infoBlock (Logo Constellation) */
-						<section id="hero" class="chapter-block reveal" data-slide-title="Головна" data-constellation={JSON.stringify(ch.constellationEffect)}>
+						<section id={ch.id} class="chapter-block reveal" data-slide-title={ch.navLabel} data-constellation={JSON.stringify(ch.constellationEffect)}>
 							<div class="container">
 								<div class="chapter-layout">
 									<!-- TEXT COLUMN -->
@@ -171,8 +164,8 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 												<Fragment set:html={icons.telegram} />
 												<span>Приєднатися</span>
 											</a>
-											<a class="btn-secondary" href="#chapter-02">
-												<span>Дізнатися більше</span>
+											<a class="btn-secondary" href={`#${nextBlock.id}`}>
+												<span>{nextBlock.navLabel}</span>
 												<Fragment set:html={icons.arrowRight} />
 											</a>
 										</div>
@@ -240,7 +233,7 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 				if (isLast) {
 					return (
 						/* FINAL CLIMAX CTA CHAPTER */
-						<section id="join" class="chapter-cta-block reveal" data-slide-title="Приєднатися" data-constellation={JSON.stringify(ch.constellationEffect)}>
+						<section id={ch.id} class="chapter-cta-block reveal" data-slide-title={ch.navLabel} data-constellation={JSON.stringify(ch.constellationEffect)}>
 							<div class="container">
 								<div class="cta-box">
 									{ch.texts.map((p, pIdx) => (
@@ -285,9 +278,9 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 				return (
 					/* STANDARD EDITORIAL CHAPTER */
 					<section
-						id={`chapter-${ch.num}`}
+						id={ch.id}
 						class="chapter-block reveal"
-						data-slide-title={`Розділ ${ch.num}`}
+						data-slide-title={ch.navLabel}
 						data-constellation={JSON.stringify(ch.constellationEffect)}
 					>
 						<div class="container">
@@ -304,6 +297,10 @@ import { icons, infoBlocks, pageDescription, pageTitle, site } from "../data/sit
 									{ch.texts.map((p, pIdx) => (
 										<p class="chapter-desc spawn spawn-text" style={`--spawn-delay: ${pIdx * 120 + 150}ms`} set:html={p} />
 									))}
+									<a class="btn-secondary chapter-next--text" href={`#${nextBlock.id}`}>
+										<span>{nextBlock.navLabel}</span>
+										<Fragment set:html={icons.arrowRight} />
+									</a>
 								</div>
 
 								<!-- MEDIA COLUMN (AUTO/MANUAL CAROUSEL) -->

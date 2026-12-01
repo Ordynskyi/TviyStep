@@ -16,6 +16,8 @@ export const site = {
 export const infoBlocks = [
 	{
 		num: '01',
+		id: 'hero',
+		navLabel: 'Хто ми',
 		constellationEffect: {
 			svg: '/images/home/logo.svg',
 			settings: {
@@ -45,6 +47,8 @@ export const infoBlocks = [
 	},
 	{
 		num: '02',
+		id: 'chapter-02',
+		navLabel: 'Місто як майданчик',
 		constellationEffect: {
 			svg: '/images/home/runner.svg',
 			settings: {
@@ -61,6 +65,8 @@ export const infoBlocks = [
 	},
 	{
 		num: '03',
+		id: 'chapter-03',
+		navLabel: 'Назва спільноти',
 		constellationEffect: {
 			svg: '/images/home/cyclist.svg',
 			settings: {
@@ -83,6 +89,8 @@ export const infoBlocks = [
 	},
 	{
 		num: '04',
+		id: 'chapter-04',
+		navLabel: 'Свої серед своїх',
 		constellationEffect: {
 			svg: '/images/home/calisthenics.svg',
 			settings: {
@@ -106,6 +114,8 @@ export const infoBlocks = [
 	},
 	{
 		num: '05',
+		id: 'join',
+		navLabel: 'Приєднатися',
 
 		// there should be the join button here (join to Telegram channel)
 		texts: [
