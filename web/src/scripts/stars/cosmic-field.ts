@@ -297,6 +297,7 @@ export const initCosmicField = () => {
 		gl.uniform1f(uniforms.slideProgress, flight.starsSlidePosition);
 		gl.uniform1f(uniforms.scrollY, window.scrollY);
 		gl.uniform1f(uniforms.skyFade, starSkyFade(dawnAlpha));
+		gl.uniform1f(uniforms.upBlend, flight.upBlend);
 
 		bindStarBuffer(gl, starProgram, layout, ambientVbo);
 		gl.drawArrays(gl.POINTS, 0, ambientDrawCount);

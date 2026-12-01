@@ -33,6 +33,7 @@ export const buildVertexShader = (layout: StarLayout, settings: StarConfig) => {
 	uniform float uTime;
 	uniform float uSlideProgress;
 	uniform float uSkyFade;
+	uniform float uUpBlend;
 	uniform float uPixelRatio;
 	uniform float uScrollY;
 	uniform float uHeroWidth;
@@ -60,7 +61,10 @@ export const buildVertexShader = (layout: StarLayout, settings: StarConfig) => {
 		float rank = fract(twinklePhase * 0.15915494);
 		// Flow from slide s (0) to slide s+1 (1), set by the position in the segment alone
 		float flow = clamp((t - rank * ${settings.motion.staggerSpan}) / ${1 - settings.motion.staggerSpan}, 0.0, 1.0);
-		float morphT = smoothstep(0.0, 1.0, flow);
+		// Scroll-down morph: ease-out from slide s. Scroll-up morph: the same ease-out run from slide s+1, mirrored
+		float downMorph = 1.0 - (1.0 - flow) * (1.0 - flow);
+		float upMorph = flow * flow;
+		float morphT = mix(downMorph, upMorph, uUpBlend);
 
 		// Stream envelope: zero at both slides, peaks mid-flight
 		float dispersion = sin(flow * 3.14159265);

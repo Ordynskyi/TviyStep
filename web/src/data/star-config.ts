@@ -4,10 +4,12 @@
 export const STAR_CONFIG = {
 	driftFraction: 0.006, // drift amplitude as a fraction of the hero logo width
 	motion: {
-		staggerSpan: 0.35, // share of the flight window spread across star start times
-		rubberRate: 1, // rate (1/s) at which the stars close the gap to the screen; higher follows the scroll more closely
+		staggerSpan: 0.3, // share of the flight window spread across star start times
+		rubberRate: 2, // rate (1/s) at which the stars close the gap to the screen; higher follows the scroll more closely
+		directionBlendRate: 4, // rate (1/s) at which the morph eases between the scroll-down and scroll-up shapes after a direction change
+		directionHysteresis: 0.01, // screen movement (in slides) back from the farthest point before the direction changes; ignores jitter
 		timePerFrame: 0.022, // shader time advance per 60 Hz frame, so 120 Hz screens do not animate twice as fast
-		spreadMinDistance: 180, // scattered stars sit at least this far (px) from the logo
+		spreadMinDistance: 240, // scattered stars sit at least this far (px) from the logo
 		spreadCanvasShare: 0.75, // and up to this share of the larger canvas side further
 		spreadLift: 150, // scattered stars are lifted by up to this many px, so they fly above the logo
 		driftSpeedX: 1.4,

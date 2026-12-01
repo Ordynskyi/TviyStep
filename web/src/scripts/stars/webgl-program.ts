@@ -9,6 +9,7 @@ export interface StarProgram {
 		time: WebGLUniformLocation | null;
 		slideProgress: WebGLUniformLocation | null;
 		skyFade: WebGLUniformLocation | null;
+		upBlend: WebGLUniformLocation | null;
 		pixelRatio: WebGLUniformLocation | null;
 		scrollY: WebGLUniformLocation | null;
 		slideTops: (WebGLUniformLocation | null)[];
@@ -61,6 +62,7 @@ export const createStarProgram = (gl: WebGLRenderingContext, layout: StarLayout,
 			time: gl.getUniformLocation(program, "uTime"),
 			slideProgress: gl.getUniformLocation(program, "uSlideProgress"),
 			skyFade: gl.getUniformLocation(program, "uSkyFade"),
+			upBlend: gl.getUniformLocation(program, "uUpBlend"),
 			pixelRatio: gl.getUniformLocation(program, "uPixelRatio"),
 			scrollY: gl.getUniformLocation(program, "uScrollY"),
 			slideTops: Array.from({ length: layout.slideCount }, (_, k) => gl.getUniformLocation(program, `uSlideTop${k}`)),
