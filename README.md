@@ -12,7 +12,7 @@ Repository for the Tviy STEP project.
 The Astro app lives in the web folder.
 
 Requirements:
-- Node.js 22.12.0 or newer
+- Node.js 22.23.4 or newer
 
 Run locally:
 - cd web
