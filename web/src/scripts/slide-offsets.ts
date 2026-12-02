@@ -37,7 +37,10 @@ export const getSlideOffsets = () => {
 	cachedDocHeight = document.documentElement.scrollHeight;
 	const maxScrollY = Math.max(cachedDocHeight - window.innerHeight, 0);
 	// offsetTop ignores the reveal transform that getBoundingClientRect would include
-	const sections = getSections().map((el) => ({ id: el.id, offsetTop: el.offsetTop }));
+	// Scroll snap parks a section scroll-padding-top below its top, so the offsets match that parked position
+	const paddingTop = getComputedStyle(document.documentElement).scrollPaddingTop;
+	const snapPadding = paddingTop === "auto" ? 0 : parseFloat(paddingTop);
+	const sections = getSections().map((el) => ({ id: el.id, offsetTop: el.offsetTop - snapPadding }));
 	cachedSlideOffsets = buildSlideOffsets(sections, maxScrollY);
 	return cachedSlideOffsets;
 };

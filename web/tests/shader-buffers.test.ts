@@ -64,9 +64,13 @@ describe("buildVertexShader", () => {
 		assert.ok(source.includes(`float flow = clamp((t - rank * ${STAR_CONFIG.motion.staggerSpan}) / ${1 - STAR_CONFIG.motion.staggerSpan}, 0.0, 1.0);`));
 		assert.ok(!source.includes("uScrollDir"));
 		assert.ok(!source.includes("uRubberStiffness"));
-		assert.ok(source.includes("float morphT = mix(downMorph, upMorph, uUpBlend);"));
-		assert.ok(source.includes("float upMorph = flow * flow;"));
-		assert.ok(source.includes("uniform float uUpBlend;"));
+	});
+
+	it("eases the morph in-out with one curve for both scroll directions", () => {
+		assert.ok(source.includes("float morphT = smoothstep(0.0, 1.0, flow);"));
+		assert.ok(!source.includes("uUpBlend"));
+		assert.ok(!source.includes("upMorph"));
+		assert.ok(!source.includes("downMorph"));
 	});
 
 	it("does not depend on the viewport size for the flight speed", () => {

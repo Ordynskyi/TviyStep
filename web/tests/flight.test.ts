@@ -52,7 +52,7 @@ describe("createFlightState", () => {
 	it("starts the stars on the virtual slot, so the intro flies in from above the hero", () => {
 		const state = createFlightState();
 		console.log("initial state:", state);
-		assert.deepEqual(state, { starsSlidePosition: VIRTUAL_SLOT, upBlend: 0, upTarget: 0, scrollExtreme: VIRTUAL_SLOT });
+		assert.deepEqual(state, { starsSlidePosition: VIRTUAL_SLOT });
 	});
 });
 
@@ -102,88 +102,6 @@ describe("stepFlight", () => {
 		state.starsSlidePosition = 3;
 		for (let i = 0; i < 120; i++) stepFlight(state, 3, FRAME_DT);
 		assert.equal(state.starsSlidePosition, 3);
-	});
-
-	it("eases the blend to the scroll-up morph while the screen moves up, and back while it moves down", () => {
-		// Three time constants of the blend: the remaining gap is about 5 %
-		const seconds = 3 / STAR_CONFIG.motion.directionBlendRate;
-		const state = createFlightState();
-		state.starsSlidePosition = 2;
-		const steps = Math.round(seconds / FRAME_DT);
-		for (let i = 1; i <= steps; i++) stepFlight(state, 2 - 0.5 * (i / steps), FRAME_DT);
-		const afterUp = state.upBlend;
-		for (let i = 1; i <= steps; i++) stepFlight(state, 1.5 + 0.5 * (i / steps), FRAME_DT);
-		const afterDown = state.upBlend;
-		console.log(`upBlend after moving up: ${afterUp.toFixed(4)}; after moving back down: ${afterDown.toFixed(4)}`);
-		assert.ok(afterUp > 0.9, `up ${afterUp}`);
-		assert.ok(afterDown < 0.1, `down ${afterDown}`);
-	});
-
-	it("ignores jitter smaller than the hysteresis, so a slow scroll keeps one direction", () => {
-		const state = createFlightState();
-		state.starsSlidePosition = 2;
-		let screen = 2;
-		let largestBlend = 0;
-		// Slow drift down of 0.0002 slot per frame, with ±0.002 jitter on alternate frames
-		for (let i = 0; i < 300; i++) {
-			screen += 0.0002 + (i % 2 === 0 ? 0.002 : -0.002);
-			stepFlight(state, screen, FRAME_DT);
-			largestBlend = Math.max(largestBlend, state.upBlend);
-		}
-		console.log(`largest upBlend while drifting down with jitter: ${largestBlend.toFixed(5)}`);
-		assert.ok(largestBlend < 0.01, `blend ${largestBlend}`);
-	});
-
-	it("keeps easing the blend toward the last direction while the screen rests", () => {
-		const state = createFlightState();
-		state.upBlend = 0.5;
-		state.upTarget = 1;
-		state.scrollExtreme = 3;
-		const frames = Math.round((3 / STAR_CONFIG.motion.directionBlendRate) / FRAME_DT);
-		for (let i = 0; i < frames; i++) stepFlight(state, 3, FRAME_DT);
-		console.log(`upBlend after resting for 3 time constants: ${state.upBlend.toFixed(4)}`);
-		assert.ok(state.upBlend > 0.9, `blend ${state.upBlend}`);
-	});
-
-	it("follows a slow reversal in real time: down, then back up in small steps", () => {
-		// Slow scroll: the screen moves one 0.001-slot step every 10 frames
-		const state = createFlightState();
-		state.starsSlidePosition = 2;
-		let screen = 2;
-		// Hysteresis distance in screen steps of 0.001 slot, each step taken every 5 frames
-		const turnFrames = Math.round((STAR_CONFIG.motion.directionHysteresis / 0.001) * 5);
-		const settleFrames = Math.round((3 / STAR_CONFIG.motion.directionBlendRate) / FRAME_DT);
-		const frames = turnFrames + settleFrames;
-		const scrollSlowly = (direction: number) => {
-			for (let i = 0; i < frames; i++) {
-				if (i % 5 === 0) screen += direction * 0.001;
-				stepFlight(state, screen, FRAME_DT);
-			}
-		};
-		scrollSlowly(1);
-		const afterDown = state.upBlend;
-		scrollSlowly(-1);
-		const afterUp = state.upBlend;
-		console.log(`upBlend after slow scroll down: ${afterDown.toFixed(4)}; after slow scroll back up: ${afterUp.toFixed(4)}`);
-		assert.ok(afterDown < 0.1, `down ${afterDown}`);
-		assert.ok(afterUp > 0.9, `up ${afterUp}`);
-	});
-
-	it("changes the blend by at most one frame's share, so the morph does not jump at a reversal", () => {
-		const state = createFlightState();
-		state.starsSlidePosition = 2;
-		let previous = state.upBlend;
-		let largestChange = 0;
-		// Up for 1 s, then back down for 1 s, starting from the same slot
-		for (let i = 1; i <= 120; i++) {
-			const y = i <= 60 ? 2 - 0.3 * (i / 60) : 1.7 + 0.3 * ((i - 60) / 60);
-			stepFlight(state, y, FRAME_DT);
-			largestChange = Math.max(largestChange, Math.abs(state.upBlend - previous));
-			previous = state.upBlend;
-		}
-		const bound = 1 - Math.exp(-STAR_CONFIG.motion.directionBlendRate * FRAME_DT);
-		console.log(`largest blend change per frame: ${largestChange.toFixed(5)} (bound ${bound.toFixed(5)})`);
-		assert.ok(largestChange <= bound + 1e-12, `change ${largestChange}`);
 	});
 
 	it("moves the stars toward the next slide, never past the screen's slide", () => {

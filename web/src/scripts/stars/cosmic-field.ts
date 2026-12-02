@@ -20,6 +20,7 @@ const MAX_FRAME_DT = 0.1;
 export const initCosmicField = () => {
 	const canvas = document.getElementById("starCanvas") as HTMLCanvasElement | null;
 	const dawnOverlay = document.getElementById("dawnOverlay");
+	const flightReadout = document.getElementById("flightReadout");
 
 	if (!canvas || prefersReducedMotion()) return;
 
@@ -287,6 +288,9 @@ export const initCosmicField = () => {
 		if (buildReady) {
 			const screenSlot = getScrollPosition(getSlideOffsets(), window.scrollY) + HERO_SLOT;
 			stepFlight(flight, screenSlot, frameDt);
+			if (flightReadout) {
+				flightReadout.textContent = `screen ${screenSlot.toFixed(3)}\nrubber ${flight.starsSlidePosition.toFixed(3)}`;
+			}
 		}
 
 		gl.clearColor(0, 0, 0, 0);
@@ -297,7 +301,6 @@ export const initCosmicField = () => {
 		gl.uniform1f(uniforms.slideProgress, flight.starsSlidePosition);
 		gl.uniform1f(uniforms.scrollY, window.scrollY);
 		gl.uniform1f(uniforms.skyFade, starSkyFade(dawnAlpha));
-		gl.uniform1f(uniforms.upBlend, flight.upBlend);
 
 		bindStarBuffer(gl, starProgram, layout, ambientVbo);
 		gl.drawArrays(gl.POINTS, 0, ambientDrawCount);
